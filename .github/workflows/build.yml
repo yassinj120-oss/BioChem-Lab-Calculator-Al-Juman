@@ -34,6 +34,7 @@ jobs:
           name: BioChem-Windows
           path: BIOCHEM-LAB/dist/
 
+
   build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
@@ -51,37 +52,36 @@ jobs:
         working-directory: BIOCHEM-LAB
         run: npm install
 
-      - name: Locate Application Files
-        working-directory: BIOCHEM-LAB
-        run: |
-          echo "Searching for index.html..."
-          find .. -name "index.html" -type f
-
-          echo "Searching for application folders..."
-          find .. -maxdepth 4 -type d
-
-      - name: Prepare Web Directory
+      - name: Prepare Web Files
         working-directory: BIOCHEM-LAB
         run: |
           mkdir -p www
 
-          SOURCE=$(find .. -name "index.html" -type f | head -n 1)
+          SOURCE=$(find . -path "./node_modules" -prune -o -path "./android" -prune -o -path "./www" -prune -o -name "index.html" -type f -print | head -n 1)
 
           if [ -z "$SOURCE" ]; then
-            echo "ERROR: index.html was not found!"
+            echo "ERROR: index.html not found"
             exit 1
           fi
 
-          echo "Found application: $SOURCE"
-
           SOURCE_DIR=$(dirname "$SOURCE")
 
-          cp -r "$SOURCE_DIR"/* www/
+          echo "Application source: $SOURCE_DIR"
 
-          echo "===== Prepared WWW ====="
+          rsync -av \
+            --exclude="node_modules" \
+            --exclude="android" \
+            --exclude="www" \
+            --exclude=".git" \
+            "$SOURCE_DIR/" www/
+
+          echo "===== WWW CONTENTS ====="
           ls -la www
 
-          test -f www/index.html
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: www/index.html missing"
+            exit 1
+          fi
 
       - name: Setup Java
         uses: actions/setup-java@v4
