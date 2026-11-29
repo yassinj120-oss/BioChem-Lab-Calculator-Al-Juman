@@ -51,22 +51,36 @@ jobs:
         working-directory: BIOCHEM-LAB
         run: npm install
 
-      - name: Check Web Files and Capacitor Configuration
+      - name: Locate Application Files
         working-directory: BIOCHEM-LAB
         run: |
-          echo "===== Current directory ====="
-          pwd
+          echo "Searching for index.html..."
+          find .. -name "index.html" -type f
 
-          echo "===== Project files ====="
-          ls -la
+          echo "Searching for application folders..."
+          find .. -maxdepth 4 -type d
 
-          echo "===== WWW directory ====="
+      - name: Prepare Web Directory
+        working-directory: BIOCHEM-LAB
+        run: |
+          mkdir -p www
+
+          SOURCE=$(find .. -name "index.html" -type f | head -n 1)
+
+          if [ -z "$SOURCE" ]; then
+            echo "ERROR: index.html was not found!"
+            exit 1
+          fi
+
+          echo "Found application: $SOURCE"
+
+          SOURCE_DIR=$(dirname "$SOURCE")
+
+          cp -r "$SOURCE_DIR"/* www/
+
+          echo "===== Prepared WWW ====="
           ls -la www
 
-          echo "===== Capacitor configuration ====="
-          cat capacitor.config.json
-
-          echo "===== Check index.html ====="
           test -f www/index.html
 
       - name: Setup Java
