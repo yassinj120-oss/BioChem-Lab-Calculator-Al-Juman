@@ -1,6 +1,6 @@
 {
-  "appId": "com.aljuman.biochem",
-  "appName": "BIOCHEM Lab Calculator",
+  "appId": "com.biochem.lab",
+  "appName": "BioChem Lab",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "plugins": {}
 }
