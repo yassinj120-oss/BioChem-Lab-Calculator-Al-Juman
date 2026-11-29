@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Dependencies
         working-directory: BIOCHEM-LAB
@@ -45,7 +45,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Dependencies
         working-directory: BIOCHEM-LAB
@@ -57,10 +57,17 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Add Android Platform
+        working-directory: BIOCHEM-LAB
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: BIOCHEM-LAB
+        run: npx cap sync android
+
       - name: Build Android APK
         working-directory: BIOCHEM-LAB
         run: |
-          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
