@@ -7,7 +7,6 @@ on:
       - main
 
 jobs:
-
   build-windows:
     name: Build Windows Application
     runs-on: windows-latest
@@ -55,7 +54,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Build Android
+      - name: Build Android APK
         run: |
           npx cap sync android
           cd android
