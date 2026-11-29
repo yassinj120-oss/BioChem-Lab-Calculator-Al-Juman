@@ -57,19 +57,25 @@ jobs:
         run: |
           mkdir -p www
 
-          echo "Copying root index.html..."
-          cp ../index.html www/index.html
+          if [ -f ../index.html ]; then
+            cp ../index.html www/index.html
+          elif [ -f index.html ]; then
+            cp index.html www/index.html
+          else
+            echo "ERROR: index.html not found"
+            exit 1
+          fi
 
-          echo "===== WWW CONTENTS ====="
+          echo "===== Web Files ====="
           ls -la www
 
           test -f www/index.html
 
-      - name: Setup Java
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Add Android Platform
         working-directory: BIOCHEM-LAB
