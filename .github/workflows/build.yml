@@ -57,31 +57,13 @@ jobs:
         run: |
           mkdir -p www
 
-          SOURCE=$(find . -path "./node_modules" -prune -o -path "./android" -prune -o -path "./www" -prune -o -name "index.html" -type f -print | head -n 1)
-
-          if [ -z "$SOURCE" ]; then
-            echo "ERROR: index.html not found"
-            exit 1
-          fi
-
-          SOURCE_DIR=$(dirname "$SOURCE")
-
-          echo "Application source: $SOURCE_DIR"
-
-          rsync -av \
-            --exclude="node_modules" \
-            --exclude="android" \
-            --exclude="www" \
-            --exclude=".git" \
-            "$SOURCE_DIR/" www/
+          echo "Copying root index.html..."
+          cp ../index.html www/index.html
 
           echo "===== WWW CONTENTS ====="
           ls -la www
 
-          if [ ! -f www/index.html ]; then
-            echo "ERROR: www/index.html missing"
-            exit 1
-          fi
+          test -f www/index.html
 
       - name: Setup Java
         uses: actions/setup-java@v4
