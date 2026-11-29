@@ -1,4 +1,14 @@
-build-windows:
+name: Build BioChem Lab Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  build-windows:
     name: Build Windows Application
     runs-on: windows-latest
 
@@ -15,31 +25,67 @@ build-windows:
         working-directory: BIOCHEM-LAB
         run: npm install
 
-      - name: Prepare Web Files
-        working-directory: BIOCHEM-LAB
-        shell: bash
-        run: |
-          mkdir -p www
-
-          if [ -f ../index.html ]; then
-            cp ../index.html www/index.html
-          elif [ -f index.html ]; then
-            cp index.html www/index.html
-          else
-            echo "ERROR: index.html not found"
-            exit 1
-          fi
-
-          echo "===== WWW CONTENTS ====="
-          ls -la www
-          test -f www/index.html
-
       - name: Build Windows Installer
         working-directory: BIOCHEM-LAB
-        run: npm run build-win
+        run: npm run build:win
 
       - name: Upload Windows Installer
         uses: actions/upload-artifact@v4
         with:
           name: BioChem-Windows
           path: BIOCHEM-LAB/dist/
+          if-no-files-found: error
+
+
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        working-directory: BIOCHEM-LAB
+        run: npm install
+
+      - name: Prepare Web Files
+        working-directory: BIOCHEM-LAB
+        run: |
+          mkdir -p www
+          cp ../index.html www/index.html
+          test -f www/index.html
+          echo "Web files prepared successfully"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Add Android Platform
+        working-directory: BIOCHEM-LAB
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: BIOCHEM-LAB
+        run: npx cap sync android
+
+      - name: Build Android APK
+        working-directory: BIOCHEM-LAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BioChem-Android-APK
+          path: BIOCHEM-LAB/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
